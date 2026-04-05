@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>서우의 수학공부 · 일차식의 계산</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+      background: #f0f4f2;
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      color: #1a1a1a;
+    }
+
+    .quiz-wrap {
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .quiz-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0F6E56;
+      line-height: 1.4;
+    }
+
+    .quiz-header p {
+      font-size: 14px;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    .progress-bar {
+      background: #d8ede7;
+      border-radius: 4px;
+      height: 7px;
+      margin: 0 0 2rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #1D9E75;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .question-card {
+      background: #ffffff;
+      border: 1px solid #e0ede9;
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      transition: border-color 0.2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .question-card.answered {
+      border-color: #a8d9ca;
+    }
+
+    .q-number {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0F6E56;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 8px;
+    }
+
+    .q-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+      color: #1a1a1a;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .option-btn:hover:not(.locked) {
+      background: #f0faf6;
+      border-color: #a8d9ca;
+    }
+
+    .option-btn .badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f2f2f2;
+      border: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .option-btn.selected {
+      border-color: #1D9E75;
+      background: #edfaf5;
+    }
+
+    .option-btn.selected .badge {
+      background: #1D9E75;
+      color: white;
+      border-color: #1D9E75;
+    }
+
+    .option-btn.correct {
+      border-color: #1D9E75;
+      background: #edfaf5;
+    }
+
+    .option-btn.correct .badge {
+      background: #1D9E75;
+      color: white;
+      border-color: #1D9E75;
+    }
+
+    .option-btn.wrong {
+      border-color: #c0392b;
+      background: #fff5f5;
+      color: #8b0000;
+    }
+
+    .option-btn.wrong .badge {
+      background: #c0392b;
+      color: white;
+      border-color: #c0392b;
+    }
+
+    .option-btn.reveal-correct {
+      border-color: #1D9E75;
+      border-style: dashed;
+    }
+
+    .option-btn.locked {
+      cursor: default;
+    }
+
+    .submit-wrap {
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .submit-btn {
+      padding: 13px 48px;
+      background: #1D9E75;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: #0F6E56;
+    }
+
+    .submit-btn:disabled {
+      background: #c8c8c8;
+      color: #888;
+      cursor: not-allowed;
+    }
+
+    .score-banner {
+      border: 1px solid #e0ede9;
+      border-radius: 14px;
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(15,110,86,0.08);
+    }
+
+    .score-big {
+      font-size: 48px;
+      font-weight: 700;
+      color: #0F6E56;
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 15px;
+      color: #555;
+      margin-top: 10px;
+    }
+
+    .score-detail {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e8f0ed;
+    }
+
+    .score-item { text-align: center; }
+
+    .score-item .val {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .score-item .val.green { color: #0F6E56; }
+    .score-item .val.red   { color: #c0392b; }
+
+    .score-item .lbl {
+      font-size: 12px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .retry-btn {
+      margin-top: 1.25rem;
+      padding: 10px 28px;
+      background: transparent;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #444;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .retry-btn:hover {
+      background: #f0faf6;
+      border-color: #1D9E75;
+      color: #0F6E56;
+    }
+
+    .explanation {
+      margin-top: 1rem;
+      padding: 1rem 1.1rem;
+      background: #f6fdf9;
+      border-left: 3px solid #1D9E75;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: #444;
+      line-height: 1.9;
+      display: none;
+    }
+
+    .explanation.show { display: block; }
+
+    .step { display: block; }
+
+    .step:last-child {
+      font-weight: 700;
+      color: #0F6E56;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .score-detail { gap: 1rem; }
+      .score-item .val { font-size: 18px; }
+      .quiz-header h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="quiz-wrap">
+  <div class="quiz-header">
+    <h1>✏️ 서우의 수학공부</h1>
+    <p>중1 1학기 · 일차식의 계산 (중급) · 5문항</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+  <div id="quiz-body"></div>
+  <div class="submit-wrap">
+    <button class="submit-btn" id="submitBtn" disabled onclick="submitQuiz()">채점하기</button>
+  </div>
+</div>
+
+<script>
+const BASE_QUESTIONS = [
+  {
+    text: "3x − 2(4x − 5) + 7 을 계산하면?",
+    correctAnswer: "−5x + 17",
+    distractors: ["−5x + 3", "5x − 17", "−5x − 17", "5x + 17"],
+    explanation: [
+      "① 괄호 풀기: 3x − 2(4x − 5) + 7 = 3x − 8x + 10 + 7",
+      "② x항 정리: 3x − 8x = −5x",
+      "③ 상수항 정리: 10 + 7 = 17",
+      "✔ 최종 답: −5x + 17"
+    ]
+  },
+  {
+    text: "5a − (2a − 3) + 4(3 − a) 를 계산하면?",
+    correctAnswer: "−a + 15",
+    distractors: ["a + 15", "−a − 15", "3a + 15", "−3a + 15"],
+    explanation: [
+      "① 괄호 풀기: 5a − 2a + 3 + 12 − 4a",
+      "② a항 정리: 5a − 2a − 4a = −a",
+      "③ 상수항 정리: 3 + 12 = 15",
+      "✔ 최종 답: −a + 15"
+    ]
+  },
+  {
+    text: "2(3x + 4) − 3(2x − 1) + x 를 계산하면?",
+    correctAnswer: "x + 11",
+    distractors: ["x − 11", "7x + 11", "−x + 11", "x + 5"],
+    explanation: [
+      "① 괄호 풀기: 6x + 8 − 6x + 3 + x",
+      "② x항 정리: 6x − 6x + x = x",
+      "③ 상수항 정리: 8 + 3 = 11",
+      "✔ 최종 답: x + 11"
+    ]
+  },
+  {
+    text: "4y − 3(2 − y) − 2(y + 5) 를 계산하면?",
+    correctAnswer: "5y − 16",
+    distractors: ["5y + 16", "3y − 16", "5y − 4", "−5y − 16"],
+    explanation: [
+      "① 괄호 풀기: 4y − 6 + 3y − 2y − 10",
+      "② y항 정리: 4y + 3y − 2y = 5y",
+      "③ 상수항 정리: −6 − 10 = −16",
+      "✔ 최종 답: 5y − 16"
+    ]
+  },
+  {
+    text: "7 − 2(3x − 4) + 3(2x + 1) 를 계산하면?",
+    correctAnswer: "18",
+    distractors: ["12x + 18", "−12x + 18", "18x", "0"],
+    explanation: [
+      "① 괄호 풀기: 7 − 6x + 8 + 6x + 3",
+      "② x항 정리: −6x + 6x = 0 (x항 소거!)",
+      "③ 상수항 정리: 7 + 8 + 3 = 18",
+      "✔ 최종 답: 18 (상수)"
+    ]
+  }
+];
+
+const labels = ['①','②','③','④','⑤'];
+let questions = [];
+let selected = new Array(5).fill(null);
+let submitted = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuestions() {
+  questions = BASE_QUESTIONS.map(q => {
+    const opts = shuffle([q.correctAnswer, ...q.distractors]);
+    const answerIdx = opts.indexOf(q.correctAnswer);
+    return { ...q, options: opts, answer: answerIdx };
+  });
+}
+
+function render() {
+  const body = document.getElementById('quiz-body');
+  body.innerHTML = questions.map((q, qi) => `
+    <div class="question-card" id="card-${qi}">
+      <div class="q-number">문제 ${qi + 1}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">
+        ${q.options.map((opt, oi) => `
+          <button class="option-btn" id="btn-${qi}-${oi}" onclick="selectOpt(${qi},${oi})">
+            <span class="badge">${labels[oi]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="explanation" id="exp-${qi}">
+        ${q.explanation.map(s => `<span class="step">${s}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectOpt(qi, oi) {
+  if (submitted) return;
+  if (selected[qi] !== null) {
+    document.getElementById(`btn-${qi}-${selected[qi]}`).classList.remove('selected');
+  }
+  selected[qi] = oi;
+  document.getElementById(`btn-${qi}-${oi}`).classList.add('selected');
+  document.getElementById(`card-${qi}`).classList.add('answered');
+  const done = selected.filter(s => s !== null).length;
+  document.getElementById('progress').style.width = (done / 5 * 100) + '%';
+  document.getElementById('submitBtn').disabled = selected.some(s => s === null);
+}
+
+function submitQuiz() {
+  if (submitted) return;
+  submitted = true;
+  document.getElementById('submitBtn').style.display = 'none';
+
+  let correct = 0;
+  questions.forEach((q, qi) => {
+    const sel = selected[qi];
+    const allBtns = document.querySelectorAll(`#card-${qi} .option-btn`);
+    allBtns.forEach(b => b.classList.add('locked'));
+    if (sel === q.answer) {
+      correct++;
+      document.getElementById(`btn-${qi}-${sel}`).classList.remove('selected');
+      document.getElementById(`btn-${qi}-${sel}`).classList.add('correct');
+    } else {
+      document.getElementById(`btn-${qi}-${sel}`).classList.remove('selected');
+      document.getElementById(`btn-${qi}-${sel}`).classList.add('wrong');
+      document.getElementById(`btn-${qi}-${q.answer}`).classList.add('reveal-correct');
+    }
+    setTimeout(() => {
+      document.getElementById(`exp-${qi}`).classList.add('show');
+    }, qi * 180);
+  });
+
+  const wrong = 5 - correct;
+  const score = correct * 20;
+  const emoji = correct === 5 ? '🎉' : correct >= 4 ? '😊' : correct >= 3 ? '👍' : '💪';
+  const msg = correct === 5 ? '완벽해요! 5문제 모두 정답!'
+    : correct >= 4 ? '거의 다 맞혔어요! 아주 잘했어요!'
+    : correct >= 3 ? '절반 이상 맞혔어요! 조금만 더 연습해봐요'
+    : '틀린 문제 풀이를 잘 읽어보고 다시 도전해봐요!';
+
+  const banner = document.createElement('div');
+  banner.className = 'score-banner';
+  banner.innerHTML = `
+    <div class="score-big">${emoji} ${score}점</div>
+    <div class="score-label">${msg}</div>
+    <div class="score-detail">
+      <div class="score-item">
+        <div class="val">${score}<span style="font-size:14px;font-weight:400;">점</span></div>
+        <div class="lbl">종합 점수</div>
+      </div>
+      <div class="score-item">
+        <div class="val green">${correct}개</div>
+        <div class="lbl">정답</div>
+      </div>
+      <div class="score-item">
+        <div class="val red">${wrong}개</div>
+        <div class="lbl">오답</div>
+      </div>
+      <div class="score-item">
+        <div class="val">${score}<span style="font-size:13px;font-weight:400;">/100</span></div>
+        <div class="lbl">100점 만점</div>
+      </div>
+    </div>
+    <button class="retry-btn" onclick="retry()">🔄 다시 풀기 (선택지 순서 바뀜)</button>
+  `;
+  document.querySelector('.quiz-wrap').insertBefore(banner, document.getElementById('quiz-body'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function retry() {
+  selected = new Array(5).fill(null);
+  submitted = false;
+  document.querySelector('.score-banner')?.remove();
+  document.getElementById('submitBtn').style.display = '';
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('progress').style.width = '0%';
+  buildQuestions();
+  render();
+}
+
+buildQuestions();
+render();
+</script>
+</body>
+</html>
